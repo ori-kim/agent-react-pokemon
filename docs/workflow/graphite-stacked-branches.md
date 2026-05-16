@@ -44,5 +44,5 @@ feature 작업을 작은 step 단위로 나누고, 각 step을 `gt` 기반 stack
 ## 동기화
 
 - `AGENTS.md`
-- `docs/README.md`
+- `docs/AGENT.md`
 - `docs/feature/{name}/step/`

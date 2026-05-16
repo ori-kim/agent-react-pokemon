@@ -6,7 +6,7 @@ writer는 이 프로젝트의 문서 전담 서브에이전트다. 사용자가 
 
 writer는 다음 경로만 수정한다.
 
-- `docs/README.md`
+- `docs/AGENT.md`
 - `docs/rule/`
 - `docs/workflow/`
 - `docs/architecture/`

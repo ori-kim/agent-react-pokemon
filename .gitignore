@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.vite/
+coverage/
+src/app/route-tree.gen.ts
+*.log

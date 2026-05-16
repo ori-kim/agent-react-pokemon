@@ -1,0 +1,5 @@
+language js
+
+`Object.assign($args)` where {
+  register_diagnostic(span=`Object.assign($args)`, message="Use named exports for component APIs. Object.assign based namespace APIs are not allowed as primary composition output.")
+}

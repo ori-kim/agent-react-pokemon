@@ -20,6 +20,14 @@ feature 작업을 티켓, step, history로 나누어 기획, 구현, 검증 이�
 5. 구현 후 `docs/feature/{name}/history/`에 변경 요약, 결정, 검증, 다음 작업을 적는다.
 6. 브랜치와 PR 흐름은 `docs/workflow/graphite-stacked-branches.md`를 따른다.
 
+## 템플릿 위치
+
+- 기능 문서 템플릿: `docs/feature/_template.md`
+- step 문서 템플릿: `docs/feature/step/_template.md`
+- history 문서 템플릿: `docs/feature/history/_template.md`
+
+템플릿은 root에 두고, 실제 문서는 `docs/feature/{name}/` 아래에 복사해 작성한다.
+
 ## 기록 위치
 
 - 작업 전 기록: `docs/feature/{name}/`
@@ -28,7 +36,7 @@ feature 작업을 티켓, step, history로 나누어 기획, 구현, 검증 이�
 
 ## 동기화
 
-- `docs/README.md`
+- `docs/AGENT.md`
 - `docs/feature/_template.md`
 - `docs/feature/step/_template.md`
 - `docs/feature/history/_template.md`

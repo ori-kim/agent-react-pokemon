@@ -19,6 +19,34 @@ UI와 서버가 같은 계약을 공유하게 해서 request/response 타입, �
 4. 도메인 로직은 앱 framework와 provider SDK에 직접 묶이지 않게 둔다.
 5. 새 기능은 `docs/feature/{name}/`에 사용자 흐름, 계약, 상태, 완료 조건을 먼저 적는다.
 
+## 위치
+
+```text
+src/features/{feature}/
+  api/
+    schemas.ts
+    contract.ts
+    client.ts
+    query/
+    mutation/
+  server/
+    router.ts
+    service.ts
+    ports.ts
+    repository.ts
+    adapters/
+```
+
+## server 규칙
+
+1. oRPC producer는 `server/router.ts`에 둔다.
+2. 업무 orchestration은 `server/service.ts`에 둔다.
+3. DB, file, durable storage 접근은 `server/repository.ts`에 둔다.
+4. repository interface는 `server/ports.ts`에 둔다.
+5. 외부 upstream API 호출은 `server/adapters/{provider}/`에 둔다.
+6. `src/app/server/**`만 feature server를 import한다.
+7. UI, view, usecase는 feature server를 import하지 않는다.
+
 ## 금지 사항
 
 - API request/response 타입을 화면 컴포넌트 안에서만 선언하는 것
@@ -29,6 +57,5 @@ UI와 서버가 같은 계약을 공유하게 해서 request/response 타입, �
 
 - `docs/architecture/boilerplate-baseline.md`
 - `docs/feature/{name}/`
-- contract/schema package
-- server route package
-- typed client 또는 SDK package
+- `src/features/{feature}/api`
+- `src/features/{feature}/server`

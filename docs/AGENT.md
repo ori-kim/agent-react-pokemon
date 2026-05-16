@@ -10,7 +10,7 @@
 - `docs/feature/{name}/`: 기능 단위 명세. 왜 필요한지, 사용자 경험, API 계약, 완료 조건을 적는다.
 - `docs/feature/{name}/step/`: 기능을 구현 가능한 작은 단계로 쪼갠 실행 계획.
 - `docs/feature/{name}/history/`: 기능별 변경 이력, 결정 변경, 검증 결과를 남긴다.
-- `docs/reference/`: 외부 라이브러리, 공식 문서, 마이그레이션 근거를 요약해 둔다.
+- `docs/reference/`: 외부 라이브러리, 공식 문서, 버전 결정 근거를 요약해 둔다.
 
 ## 작성 원칙
 
