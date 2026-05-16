@@ -45,7 +45,7 @@
 - oRPC와 Zod를 contract-first API 기준으로 둔다.
 - Tailwind v4와 shadcn/ui를 React DOM UI 기본 경로로 둔다.
 - Base UI는 접근성 primitive 또는 커스텀 상호작용의 하위 계층으로 둔다.
-- 문서는 `docs/rule`, `docs/architecture`, `docs/feature/{name}`, `docs/feature/{name}/step`, `docs/feature/{name}/history`로 나눈다.
+- 문서는 `docs/rule`, `docs/workflow`, `docs/architecture`, `docs/feature/{name}`, `docs/feature/{name}/step`, `docs/feature/{name}/history`로 나눈다.
 
 ## 결정 필요
 
@@ -64,5 +64,5 @@
 ## 관련 문서
 
 - `docs/rule/tooling-and-package-manager.md`
-- `docs/rule/contract-first-architecture.md`
+- `docs/rule/api-contracts.md`
 - `docs/feature/_template.md`

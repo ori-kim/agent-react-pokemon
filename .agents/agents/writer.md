@@ -8,6 +8,7 @@ writer는 다음 경로만 수정한다.
 
 - `docs/README.md`
 - `docs/rule/`
+- `docs/workflow/`
 - `docs/architecture/`
 - `docs/feature/`
 - `docs/reference/`

@@ -7,8 +7,9 @@
 ## 브랜치
 
 - 브랜치명: `codex/<ticket-no>-<step-slug>`
-- Graphite parent: `<parent-branch 또는 main>`
-- 생성/추적 명령: `gt create <branch-name> --onto <parent-branch>`
+- parent branch: `<parent-branch 또는 main>`
+- 작업 워크플로우: `docs/workflow/feature-document-workflow.md`
+- 브랜치 워크플로우: `docs/workflow/graphite-stacked-branches.md`
 - PR 제목: `[ticket-no] {title}`
 
 ## 선행 조건
