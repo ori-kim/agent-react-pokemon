@@ -2,14 +2,15 @@
 
 ## 상태
 
-- 상태: 설계 중
+- 상태: 구현 중
 - 담당: Codex
 - 관련 단계 문서:
   - `docs/feature/pokemon-dex-deck/step/01-pokemon-api-contracts.md`
   - `docs/feature/pokemon-dex-deck/step/02-dex-browser.md`
   - `docs/feature/pokemon-dex-deck/step/03-level-deck-builder.md`
   - `docs/feature/pokemon-dex-deck/step/04-ranking-system.md`
-- 관련 이력 문서: 구현 후 `docs/feature/pokemon-dex-deck/history/`에 작성
+- 관련 이력 문서:
+  - `docs/feature/pokemon-dex-deck/history/01-api-contracts.md`
 
 ## 목적
 
@@ -93,6 +94,9 @@
 ## 결정 필요
 
 - 첫 화면 URL을 `/pokemon`으로 둘지 홈 화면을 교체할지 결정한다.
-- 덱 슬롯 수를 3마리로 시작할지 6마리로 시작할지 결정한다.
-- 레벨 범위를 1~100으로 둘지 MVP용 1~50으로 줄일지 결정한다.
-- 랭킹 점수 산식을 총 스탯 기반으로 시작할지, 타입/진화 단계 가중치를 둘지 결정한다.
+
+## 결정 기록
+
+- 덱 슬롯 수는 PokéAPI 기반 MVP에서 최대 3마리로 시작한다.
+- 레벨 범위는 포켓몬 문법에 맞춰 1~100으로 둔다.
+- 첫 랭킹 점수 산식은 backend service의 레벨 보정 총 스탯으로 시작한다.
