@@ -45,7 +45,7 @@ src/features/{feature}/api/query/get-*-query-options.ts
 src/features/{feature}/api/mutation/*-mutation-options.ts
 ```
 
-usecase에서 query key, fetcher, query-options를 직접 만들지 않는다.
+usecase에서 query key, fetcher, query-options를 직접 만들지 않는다. 일반 비즈니스 로직은 backend oRPC procedure에서 처리하고, usecase는 feature가 제공한 queryOptions 조합만 사용한다.
 
 5. feature server 구현이 필요하면 만든다.
 
@@ -86,6 +86,7 @@ src/shared/{package}/utils/{generic-utility}.ts
 - route가 view만 import하는지 확인한다.
 - view가 feature를 직접 import하지 않는지 확인한다.
 - usecase가 다른 usecase를 import하지 않는지 확인한다.
+- usecase와 view에 scoring, ranking, eligibility, normalization 로직이 없는지 확인한다.
 - feature server가 app server 밖으로 import되지 않는지 확인한다.
 - `docs/rule/frontend-import-boundaries.md`의 scan을 실행한다.
 - 자동 검증은 `bun run check:architecture`와 `bun run ci`에 연결한다.
@@ -97,4 +98,5 @@ src/shared/{package}/utils/{generic-utility}.ts
 - `docs/rule/frontend-naming-and-promotion.md`
 - `docs/rule/frontend-domain-names.md`
 - `docs/rule/react-component-composition.md`
+- `docs/rule/backend-business-logic-boundary.md`
 - `docs/rule/tooling-determinism.md`
