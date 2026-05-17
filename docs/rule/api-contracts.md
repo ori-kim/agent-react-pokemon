@@ -60,7 +60,7 @@ src/features/{feature}/
 
 ## 동기화
 
-- `docs/architecture/boilerplate-baseline.md`
+- `docs/architecture/fullstack-app-baseline.md`
 - `docs/rule/backend-business-logic-boundary.md`
 - `docs/feature/{name}/`
 - `src/features/{feature}/api`
