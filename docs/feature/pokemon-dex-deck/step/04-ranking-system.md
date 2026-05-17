@@ -37,7 +37,7 @@
 ## 검증 방법
 
 - 타입 검증: `bun run typecheck`
-- 자동 테스트: `bun test`
+- 자동 테스트: `bun run test`
 - 수동 확인: 선택 포켓몬, 레벨, 덱 구성 변경에 따른 점수 변화 확인
 - 접근성 확인: 점수 근거가 텍스트로도 이해되는지 확인
 - 테마 확인: StatHexagon, HpBar, DialogueBox 계열 표현이 PokemonCn 기준과 충돌하지 않는지 확인

@@ -16,6 +16,13 @@ export const pokemonListInputSchema = z.object({
   offset: z.number().int().min(0).default(0),
 });
 
+export const pokemonCatalogFilterFormSchema = z.object({
+  query: z.string().trim().default(""),
+  showBookmarksOnly: z.boolean().default(false),
+});
+
+export const pokemonCatalogFilterFormDefaultValues = pokemonCatalogFilterFormSchema.parse({});
+
 export const pokemonSummarySchema = z.object({
   id: z.number().int().min(1),
   name: z.string().min(1),
@@ -37,6 +44,11 @@ export const pokemonAbilitySchema = z.object({
   name: z.string().min(1),
   displayName: z.string().min(1),
   isHidden: z.boolean(),
+});
+
+export const pokemonTypeSchema = z.object({
+  name: z.string().min(1),
+  displayName: z.string().min(1),
 });
 
 export const pokemonBaseStatsSchema = z.object({
@@ -61,7 +73,7 @@ export const pokemonDetailOutputSchema = pokemonSummarySchema.extend({
   baseExperience: z.number().int().min(0).nullable(),
   height: z.number().int().min(0),
   weight: z.number().int().min(0),
-  types: z.array(z.string().min(1)),
+  types: z.array(pokemonTypeSchema),
   abilities: z.array(pokemonAbilitySchema),
   baseStats: pokemonBaseStatsSchema,
   totalBaseStats: z.number().int().min(0),
@@ -95,6 +107,7 @@ export const pokemonDeckRankingOutputSchema = z.object({
 export type PokemonLevel = z.output<typeof pokemonLevelSchema>;
 export type PokemonIdOrName = z.output<typeof pokemonIdOrNameSchema>;
 export type PokemonListInput = z.input<typeof pokemonListInputSchema>;
+export type PokemonCatalogFilterForm = z.output<typeof pokemonCatalogFilterFormSchema>;
 export type PokemonList = z.output<typeof pokemonListOutputSchema>;
 export type PokemonSummary = z.output<typeof pokemonSummarySchema>;
 export type PokemonDetailInput = z.input<typeof pokemonDetailInputSchema>;

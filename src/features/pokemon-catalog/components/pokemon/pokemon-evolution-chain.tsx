@@ -1,10 +1,13 @@
-import type { PokemonDetail } from "../api/schemas";
+import type { PokemonDetail } from "../../api/schemas";
+import { setPokemonDevToolsName } from "./pokemon-devtools";
 
 type PokemonEvolutionChainProps = {
   chain: PokemonDetail["evolutionChain"];
 };
 
-export function PokemonEvolutionChain({ chain }: PokemonEvolutionChainProps) {
+export const PokemonEvolutionChain = setPokemonDevToolsName(function PokemonEvolutionChain({
+  chain,
+}: PokemonEvolutionChainProps) {
   if (chain.length === 0) {
     return <p className="text-red-950/60 text-sm">진화 정보 없음</p>;
   }
@@ -21,4 +24,4 @@ export function PokemonEvolutionChain({ chain }: PokemonEvolutionChainProps) {
       ))}
     </ol>
   );
-}
+}, "PokemonCatalog.PokemonEvolutionChain");

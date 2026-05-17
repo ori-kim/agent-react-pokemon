@@ -38,7 +38,7 @@
 ## 검증 방법
 
 - 타입 검증: `bun run typecheck`
-- 자동 테스트: `bun test`
+- 자동 테스트: `bun run test`
 - 수동 확인: 포켓몬 추가, 레벨 변경, 제거, 새로고침 복원 확인
 - 접근성 확인: 레벨 조정과 담기/제거 control name 확인
 - 테마 확인: HpBar, MenuList, DialogueBox 계열 표현이 PokemonCn 기준과 충돌하지 않는지 확인

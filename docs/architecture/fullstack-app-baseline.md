@@ -13,17 +13,18 @@
 
 ## 예정 경계
 
-- 앱: Vite 기반 React 앱
+- 앱: TanStack Start 기반 React 풀스택 앱
 - API 계약: oRPC procedure와 Zod schema
 - UI: 교체 가능한 UI adapter와 primitive
 - 도메인: provider와 framework에 묶이지 않는 순수 TypeScript
 - 서버 구현: feature별 `server/router.ts`, `service.ts`, `repository.ts`
+- HTTP adapter: TanStack Start Server Route와 Fetch API handler
 - 외부 연동: feature server adapter
-- 검증: TypeScript, Bun test, 문서화된 수동 확인
+- 검증: TypeScript, Vitest, 문서화된 수동 확인
 
 ## 권장 소스 분리
 
-- `src/app`: Vite entry, app shell, framework adapter, HTTP server adapter
+- `src/app`: TanStack Start route, app shell, framework adapter, HTTP server adapter
 - `src/views`: route input 정규화와 page composition
 - `src/usecases`: leaf 사용자 flow
 - `src/features/{feature}/api`: Zod schema, oRPC contract, typed client, query/mutation options
@@ -47,19 +48,20 @@
 - API는 contract-first 기준으로 둔다.
 - Router, UI registry, primitive, formatter는 adapter처럼 교체 가능하게 둔다.
 - adapter 교체는 `app`, `views`, `usecases`, `features`, `shared` 경계를 유지하는 조건에서 허용한다.
+- 서버 runtime은 TanStack Start Server Route를 사용한다.
+- oRPC producer는 Start Server Route에서 Fetch API handler로 서빙한다.
 - 문서는 `docs/rule`, `docs/workflow`, `docs/architecture`, `docs/feature/{name}`, `docs/feature/{name}/step`, `docs/feature/{name}/history`로 나눈다.
 
 ## 결정 필요
 
-- 서버 runtime을 Vite dev server와 같이 둘지, 별도 Bun server로 둘지 결정해야 한다.
 - DB와 auth provider의 첫 adapter를 무엇으로 둘지 결정해야 한다.
 
 ## 검증 방법
 
 - 타입 검증: `bun run typecheck`
-- 테스트: `bun test`
+- 테스트: `bun run test`
 - 통합 검증: oRPC client/server roundtrip 테스트
-- UI 확인: Vite dev server에서 주요 화면 확인
+- UI 확인: TanStack Start dev server에서 주요 화면 확인
 - 전체 검증: `bun run ci`
 
 ## 관련 문서

@@ -1,8 +1,10 @@
 import type {
+  PokeApiAbilityResponse,
   PokeApiEvolutionChainResponse,
   PokeApiListResponse,
   PokeApiPokemonResponse,
   PokeApiSpeciesResponse,
+  PokeApiTypeResponse,
   PokemonApiPort,
 } from "../../service";
 
@@ -42,11 +44,15 @@ export const createPokeApiAdapter = ({
 
   return {
     listPokemon: ({ limit, offset }) =>
-      readJson<PokeApiListResponse>(`/pokemon?limit=${limit}&offset=${offset}`),
+      readJson<PokeApiListResponse>(`/pokemon-species?limit=${limit}&offset=${offset}`),
     getPokemon: (idOrName) =>
       readJson<PokeApiPokemonResponse>(`/pokemon/${encodeURIComponent(String(idOrName))}`),
     getPokemonSpecies: (idOrName) =>
       readJson<PokeApiSpeciesResponse>(`/pokemon-species/${encodeURIComponent(String(idOrName))}`),
+    getPokemonType: (name) =>
+      readJson<PokeApiTypeResponse>(`/type/${encodeURIComponent(String(name))}`),
+    getPokemonAbility: (name) =>
+      readJson<PokeApiAbilityResponse>(`/ability/${encodeURIComponent(String(name))}`),
     getEvolutionChain: (url) => readJson<PokeApiEvolutionChainResponse>(url),
   };
 };

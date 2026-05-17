@@ -6,6 +6,7 @@ export {
 } from "./api/query/pokemon-query-options";
 export type {
   PokemonBaseStats,
+  PokemonCatalogFilterForm,
   PokemonDeckRanking,
   PokemonDeckRankingInput,
   PokemonDetail,
@@ -18,6 +19,8 @@ export type {
 } from "./api/schemas";
 export {
   pokemonBaseStatsSchema,
+  pokemonCatalogFilterFormDefaultValues,
+  pokemonCatalogFilterFormSchema,
   pokemonDeckRankingInputSchema,
   pokemonDeckRankingItemSchema,
   pokemonDeckRankingOutputSchema,
@@ -30,6 +33,13 @@ export {
   pokemonListOutputSchema,
   pokemonSummarySchema,
 } from "./api/schemas";
-export { PokemonEvolutionChain } from "./components/pokemon-evolution-chain";
-export { PokemonStatList } from "./components/pokemon-stat-list";
-export { PokemonTypeBadge } from "./components/pokemon-type-badge";
+export {
+  createPokemonFeatureEntry,
+  type PokemonCompound,
+  type PokemonData,
+  PokemonEvolutionChain,
+  PokemonFeature,
+  PokemonStatList,
+  PokemonTypeBadge,
+} from "./components/pokemon";
+export { PokemonBookmarksOnlyField, PokemonSearchField } from "./components/pokemon-filter-form";

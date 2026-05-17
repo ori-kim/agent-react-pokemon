@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import { QueryClient } from "@tanstack/react-query";
+import { describe, expect, it } from "vitest";
 import { createPokemonCatalogQueryOptions } from "./pokemon-query-options";
 
 describe("pokemon catalog query options", () => {
@@ -21,6 +22,7 @@ describe("pokemon catalog query options", () => {
         throw new Error("rankDeck should not be called");
       },
     });
+    const queryClient = new QueryClient();
 
     const options = queries.list({ limit: 12, offset: 24 });
 
@@ -31,7 +33,7 @@ describe("pokemon catalog query options", () => {
 
     await expect(
       options.queryFn({
-        client: undefined,
+        client: queryClient,
         meta: undefined,
         queryKey: options.queryKey,
         signal: new AbortController().signal,
@@ -85,5 +87,59 @@ describe("pokemon catalog query options", () => {
         type: "query",
       },
     ]);
+  });
+
+  it("exposes infinite list query options that page by nextOffset", async () => {
+    const calls: unknown[] = [];
+    const queries = createPokemonCatalogQueryOptions({
+      list: async (input) => {
+        calls.push(input);
+        const limit = input.limit ?? 12;
+        const offset = input.offset ?? 0;
+
+        return {
+          count: 30,
+          nextOffset: offset + limit < 30 ? offset + limit : null,
+          previousOffset: offset > 0 ? offset - limit : null,
+          items: [{ id: offset + 1, name: "pokemon", displayName: "Pokemon" }],
+        };
+      },
+      detail: async () => {
+        throw new Error("detail should not be called");
+      },
+      rankDeck: async () => {
+        throw new Error("rankDeck should not be called");
+      },
+    });
+    const queryClient = new QueryClient();
+
+    const options = queries.infiniteList({ limit: 12 });
+
+    expect(options.queryKey).toEqual([
+      ["pokemonCatalog", "list", "infinite"],
+      { input: { limit: 12 }, type: "infiniteQuery" },
+    ]);
+
+    const firstPage = await options.queryFn?.({
+      client: queryClient,
+      direction: "forward",
+      meta: undefined,
+      pageParam: 0,
+      queryKey: options.queryKey,
+      signal: new AbortController().signal,
+    });
+
+    if (!firstPage) {
+      throw new Error("infinite list queryFn should be defined");
+    }
+
+    expect(firstPage).toEqual({
+      count: 30,
+      nextOffset: 12,
+      previousOffset: null,
+      items: [{ id: 1, name: "pokemon", displayName: "Pokemon" }],
+    });
+    expect(options.getNextPageParam(firstPage, [firstPage], 0, [0])).toBe(12);
+    expect(calls).toEqual([{ limit: 12, offset: 0 }]);
   });
 });

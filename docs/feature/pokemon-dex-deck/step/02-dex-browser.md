@@ -38,8 +38,8 @@
 ## 검증 방법
 
 - 타입 검증: `bun run typecheck`
-- 자동 테스트: `bun test`
-- 수동 확인: `bun run dev` 후 검색, 상세, 진화 흐름 확인
+- 자동 테스트: `bun run test`
+- 수동 확인: `bun run dev` 후 검색, 상세, 진화 흐름, `/api/rpc/*` 응답 확인
 - 접근성 확인: 검색 입력 label, 포켓몬 선택 버튼 name 확인
 - 테마 확인: TypeBadge, StatHexagon, DialogueBox 계열 표현이 PokemonCn 기준과 충돌하지 않는지 확인
 

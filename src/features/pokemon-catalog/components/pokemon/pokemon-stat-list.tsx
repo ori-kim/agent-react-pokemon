@@ -1,23 +1,26 @@
-import type { PokemonBaseStats } from "../api/schemas";
+import type { PokemonBaseStats } from "../../api/schemas";
+import { setPokemonDevToolsName } from "./pokemon-devtools";
 
 const statRows = [
-  ["HP", "hp"],
-  ["ATK", "attack"],
-  ["DEF", "defense"],
-  ["SPA", "specialAttack"],
-  ["SPD", "specialDefense"],
-  ["SPE", "speed"],
+  ["체력", "hp"],
+  ["공격", "attack"],
+  ["방어", "defense"],
+  ["특공", "specialAttack"],
+  ["특방", "specialDefense"],
+  ["스피드", "speed"],
 ] as const satisfies ReadonlyArray<readonly [string, keyof PokemonBaseStats]>;
 
 type PokemonStatListProps = {
   stats: PokemonBaseStats;
 };
 
-export function PokemonStatList({ stats }: PokemonStatListProps) {
+export const PokemonStatList = setPokemonDevToolsName(function PokemonStatList({
+  stats,
+}: PokemonStatListProps) {
   return (
     <dl className="grid gap-2">
       {statRows.map(([label, key]) => (
-        <div className="grid grid-cols-[44px_1fr_38px] items-center gap-3" key={key}>
+        <div className="grid grid-cols-[56px_1fr_38px] items-center gap-3" key={key}>
           <dt className="font-bold text-[11px] text-red-950/70">{label}</dt>
           <dd className="h-2 overflow-hidden rounded-sm bg-red-950/10">
             <div
@@ -30,4 +33,4 @@ export function PokemonStatList({ stats }: PokemonStatListProps) {
       ))}
     </dl>
   );
-}
+}, "PokemonCatalog.PokemonStatList");

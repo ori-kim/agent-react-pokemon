@@ -2,7 +2,7 @@
 
 ## 요약
 
-업무 화면 코드는 Vite app adapter, view composition, leaf usecase, feature contract, shared foundation의 단방향 계층으로 구성한다.
+업무 화면 코드는 TanStack Start app adapter, view composition, leaf usecase, feature contract, shared foundation의 단방향 계층으로 구성한다.
 
 ## 목표
 
@@ -15,7 +15,7 @@
 ## 계층
 
 ```text
-app       Vite app adapter and HTTP adapter
+app       TanStack Start app adapter and HTTP adapter
 views     route input normalization, page composition
 usecases  leaf user UI flow vertical slice
 features  domain API/server contract, model, repeated domain UI/util
@@ -52,9 +52,9 @@ src/shared
 
 ## app 계층
 
-`src/app`은 Vite와 선택된 router/server adapter에 묶이는 유일한 계층이다.
+`src/app`은 TanStack Start와 선택된 router/server adapter에 묶이는 유일한 계층이다.
 
-- Vite browser entry와 root app shell을 둔다.
+- TanStack Start route, router adapter, root app shell을 둔다.
 - route adapter가 필요하면 `src/views`에 route input을 넘긴다.
 - HTTP adapter가 필요하면 `src/app/server/**`에 둔다.
 - `src/app/server/**`는 feature server/API config와 shared network utility를 import할 수 있다.
@@ -78,12 +78,12 @@ src/
 - `src/features/{feature}/views`는 신규 코드에서 만들지 않는다.
 - usecase는 domain 하위 폴더를 만들지 않고 flat하게 둔다.
 - 여러 usecase를 한 페이지에 조합해야 하면 `src/views`에서 배치한다.
-- `src/app` 밖의 계층은 Vite나 router package에 직접 묶이지 않는다.
+- `src/app` 밖의 계층은 TanStack Start나 router package에 직접 묶이지 않는다.
 - router package는 `src/app` adapter 안에서 교체 가능해야 한다.
 
 ## 결정 필요
 
-- query client와 oRPC server adapter의 정확한 패키지는 별도 reference 문서에서 확인한다.
+- query client와 oRPC server adapter의 버전 변경은 별도 reference 문서에서 확인한다.
 
 ## 관련 문서
 

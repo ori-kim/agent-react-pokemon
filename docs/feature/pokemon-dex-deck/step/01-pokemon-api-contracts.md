@@ -38,7 +38,7 @@ PokéAPI를 앱 내부 포켓몬, 성장, 레벨, 덱, 랭킹 모델로 정규�
 ## 검증 방법
 
 - 타입 검증: `bun run typecheck`
-- 자동 테스트: `bun test`
+- 자동 테스트: `bun run test`
 - 수동 확인: 대표 oRPC procedure를 짧게 호출해 schema 통과 확인
 - 접근성 확인: 해당 없음
 
