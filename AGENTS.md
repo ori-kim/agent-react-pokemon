@@ -17,7 +17,8 @@
 
 | 경로 | 목적 |
 | --- | --- |
-| `docs/rule/` | 반복해서 지켜야 하는 협업, 구현, 품질 규칙 |
+| `docs/rule/` | 함수 표현, React 컨벤션, 타입 규칙 같은 실제 개발 규칙 |
+| `docs/workflow/` | 형상 추적, 브랜치, PR, feature 폴더 작업관리 방식 |
 | `docs/architecture/` | 구현 아키텍처, 앱 경계, 패키지 경계, 데이터 흐름 |
 | `docs/feature/{name}` | 기능 티켓, 목적, UX, API 계약, 완료 조건 |
 | `docs/feature/{name}/step/` | PR 단위 작업 단계 |
@@ -37,10 +38,7 @@
 
 ## Branch Workflow
 
-- feature 작업은 `gt`를 사용한 stacked branch 흐름을 기본으로 한다.
-- `docs/feature/{name}/step/`의 step 하나는 브랜치 하나와 대응한다.
-- 같은 feature의 후속 step은 이전 step 브랜치를 parent로 삼는다.
-- 자세한 기준은 `docs/rule/graphite-stacked-branches.md`를 따른다.
+- 형상 추적과 feature 작업관리 방식은 `docs/workflow/`를 따른다.
 
 ## Git Titles
 

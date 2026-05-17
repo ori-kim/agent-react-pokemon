@@ -30,7 +30,8 @@ metadata:
 
 ## 문서 갱신 위치
 
-- 코드 작성이나 개발 관련 규칙은 `docs/rule/`에 둔다.
+- 함수 표현, React 컨벤션, 타입 규칙 같은 실제 개발 규칙은 `docs/rule/`에 둔다.
+- 형상 추적, 브랜치, PR, feature 폴더 작업관리 방식은 `docs/workflow/`에 둔다.
 - 구현 아키텍처와 구조 결정은 `docs/architecture/`에 둔다.
 - 기능 명세는 `docs/feature/{name}`에 둔다.
 - PR 단위 실행 계획은 `docs/feature/{name}/step/`에 둔다.

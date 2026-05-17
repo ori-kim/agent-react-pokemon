@@ -4,7 +4,8 @@
 
 ## 폴더 역할
 
-- `docs/rule/`: 반복해서 지켜야 하는 아키텍처, UI, 협업, 구현 규칙. 구현자가 먼저 확인한다.
+- `docs/rule/`: 함수 표현, React 컨벤션, 타입 규칙 같은 실제 개발 규칙. 구현자가 먼저 확인한다.
+- `docs/workflow/`: 형상 추적, 브랜치, PR, feature 폴더 작업관리 방식.
 - `docs/architecture/`: 보일러플레이트의 앱 경계, 패키지 경계, 데이터 흐름, 배포 이식성 결정을 남긴다.
 - `docs/feature/{name}/`: 기능 단위 명세. 왜 필요한지, 사용자 경험, API 계약, 완료 조건을 적는다.
 - `docs/feature/{name}/step/`: 기능을 구현 가능한 작은 단계로 쪼갠 실행 계획.
@@ -22,11 +23,11 @@
 
 ## 권장 작업 흐름
 
-1. 관련 `docs/rule/`을 확인한다.
+1. 관련 `docs/rule/`과 `docs/workflow/`를 확인한다.
 2. `docs/architecture/`에서 현재 구조와 결정 사항을 확인한다.
 3. 새 기능은 `docs/feature/{name}/` 아래에 명세를 만든다.
 4. 구현 전 `docs/feature/{name}/step/`으로 작업 단위를 쪼갠다.
-5. step 문서 하나마다 `gt` stacked branch 하나를 만든다.
+5. step 문서 하나마다 `docs/workflow/`의 기준에 맞춰 브랜치를 만든다.
 6. 구현 후 `docs/feature/{name}/history/` 형식으로 변경과 검증을 기록한다.
 7. 기본 검증은 `bun run ci`를 목표로 하고, scaffold 전에는 가능한 검증 명령을 문서에 명시한다.
 

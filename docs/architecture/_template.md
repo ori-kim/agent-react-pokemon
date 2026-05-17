@@ -43,4 +43,5 @@
 ## 관련 문서
 
 - `docs/rule/...`
+- `docs/workflow/...`
 - `docs/feature/...`
