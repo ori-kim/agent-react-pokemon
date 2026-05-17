@@ -1,5 +1,6 @@
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import type { PokemonCatalogRouterClient } from "../../server/router";
+import { createPokemonCatalogClient } from "../client";
 import type { PokemonDeckRankingInput, PokemonDetailInput, PokemonListInput } from "../schemas";
 
 export type PokemonCatalogProcedureClient = PokemonCatalogRouterClient;
@@ -24,3 +25,7 @@ export const createPokemonCatalogQueryOptions = (client: PokemonCatalogProcedure
       }),
   };
 };
+
+export const pokemonCatalogQueryOptions = createPokemonCatalogQueryOptions(
+  createPokemonCatalogClient(),
+);

@@ -1,6 +1,8 @@
+export { createPokemonCatalogClient } from "./api/client";
 export {
   createPokemonCatalogQueryOptions,
   type PokemonCatalogProcedureClient,
+  pokemonCatalogQueryOptions,
 } from "./api/query/pokemon-query-options";
 export type {
   PokemonBaseStats,
@@ -28,3 +30,6 @@ export {
   pokemonListOutputSchema,
   pokemonSummarySchema,
 } from "./api/schemas";
+export { PokemonEvolutionChain } from "./components/pokemon-evolution-chain";
+export { PokemonStatList } from "./components/pokemon-stat-list";
+export { PokemonTypeBadge } from "./components/pokemon-type-badge";

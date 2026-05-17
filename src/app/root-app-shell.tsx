@@ -8,6 +8,12 @@ export function RootAppShell() {
           <Link className="font-semibold text-sm" to="/">
             Agent React
           </Link>
+          <Link
+            className="font-medium text-muted-foreground text-sm hover:text-foreground"
+            to="/pokemon"
+          >
+            Pokemon
+          </Link>
         </div>
       </header>
       <main className="mx-auto w-full max-w-5xl px-6 py-8">

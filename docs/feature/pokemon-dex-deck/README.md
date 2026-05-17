@@ -11,6 +11,7 @@
   - `docs/feature/pokemon-dex-deck/step/04-ranking-system.md`
 - 관련 이력 문서:
   - `docs/feature/pokemon-dex-deck/history/01-api-contracts.md`
+  - `docs/feature/pokemon-dex-deck/history/02-dex-browser.md`
 
 ## 목적
 
@@ -91,12 +92,9 @@
   - `bun run ci`를 통과한다.
   - 브라우저에서 주요 화면 상태를 확인한다.
 
-## 결정 필요
-
-- 첫 화면 URL을 `/pokemon`으로 둘지 홈 화면을 교체할지 결정한다.
-
 ## 결정 기록
 
+- 도감 브라우저 화면은 `/pokemon` route로 둔다.
 - 덱 슬롯 수는 PokéAPI 기반 MVP에서 최대 3마리로 시작한다.
 - 레벨 범위는 포켓몬 문법에 맞춰 1~100으로 둔다.
 - 첫 랭킹 점수 산식은 backend service의 레벨 보정 총 스탯으로 시작한다.
