@@ -42,10 +42,11 @@
 2. view는 route input 정규화와 usecase 배치만 한다.
 3. usecase는 feature가 제공한 query-options, mutation-options, typed oRPC client wrapper만 사용한다.
 4. usecase는 query key, fetcher, query-options, mutation-options를 새로 만들지 않는다.
-5. feature는 route segment나 page flow를 전제로 한 UI를 만들지 않는다.
-6. shared는 서비스 도메인 이름이나 특정 API 응답 타입에 의존하지 않는다.
-7. feature server는 `src/app/server/**`에서만 import한다.
-8. shared와 feature UI의 effect 경계는 `docs/rule/react-component-composition.md`를 따른다.
+5. usecase와 view는 일반 비즈니스 로직을 구현하지 않고 oRPC procedure output을 사용한다.
+6. feature는 route segment나 page flow를 전제로 한 UI를 만들지 않는다.
+7. shared는 서비스 도메인 이름이나 특정 API 응답 타입에 의존하지 않는다.
+8. feature server는 `src/app/server/**`에서만 import한다.
+9. shared와 feature UI의 effect 경계는 `docs/rule/react-component-composition.md`를 따른다.
 
 ## 검증
 
@@ -58,5 +59,6 @@ rg -n 'from "@/usecases' src/usecases
 ## 동기화
 
 - `docs/architecture/frontend-layer-boundaries.md`
+- `docs/rule/backend-business-logic-boundary.md`
 - `docs/workflow/frontend-screen-scaffold.md`
 - `docs/rule/react-component-composition.md`

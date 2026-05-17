@@ -18,6 +18,8 @@ UI와 서버가 같은 계약을 공유하게 해서 request/response 타입, �
 3. 서버 구현의 내부 DB shape를 public contract로 그대로 노출하지 않는다.
 4. 도메인 로직은 앱 framework와 provider SDK에 직접 묶이지 않게 둔다.
 5. 새 기능은 `docs/feature/{name}/`에 사용자 흐름, 계약, 상태, 완료 조건을 먼저 적는다.
+6. 일반 비즈니스 로직은 backend service에서 처리하고 oRPC procedure로 노출한다.
+7. 프론트엔드는 feature가 제공한 query-options와 mutation-options 조합만 사용한다.
 
 ## 위치
 
@@ -46,16 +48,20 @@ src/features/{feature}/
 5. 외부 upstream API 호출은 `server/adapters/{provider}/`에 둔다.
 6. `src/app/server/**`만 feature server를 import한다.
 7. UI, view, usecase는 feature server를 import하지 않는다.
+8. query-options와 mutation-options는 oRPC procedure 호출을 감싼 public API로 둔다.
 
 ## 금지 사항
 
 - API request/response 타입을 화면 컴포넌트 안에서만 선언하는 것
 - 서버 내부 모델을 public API로 그대로 노출하는 것
 - provider SDK를 앱 전역에서 직접 import해 이식성을 떨어뜨리는 것
+- view나 usecase에서 scoring, ranking, eligibility 같은 업무 계산을 수행하는 것
+- view나 usecase에서 upstream API 응답을 직접 정규화하는 것
 
 ## 동기화
 
 - `docs/architecture/boilerplate-baseline.md`
+- `docs/rule/backend-business-logic-boundary.md`
 - `docs/feature/{name}/`
 - `src/features/{feature}/api`
 - `src/features/{feature}/server`
