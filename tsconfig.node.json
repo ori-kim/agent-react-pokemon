@@ -20,6 +20,12 @@
     },
     "types": ["bun"]
   },
-  "include": ["vite.config.ts", "tools/**/*.ts"],
-  "exclude": ["tools/**/*.test.ts"]
+  "include": [
+    "vite.config.ts",
+    "tools/**/*.ts",
+    "src/app/server/**/*.ts",
+    "src/features/**/api/**/*.ts",
+    "src/features/**/server/**/*.ts"
+  ],
+  "exclude": ["tools/**/*.test.ts", "src/**/*.test.ts", "src/**/*.spec.ts"]
 }
