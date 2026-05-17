@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { createPokeApiAdapter } from "./pokeapi-adapter";
 
 describe("PokeAPI adapter", () => {
@@ -21,6 +21,6 @@ describe("PokeAPI adapter", () => {
 
     await adapter.listPokemon({ limit: 12, offset: 24 });
 
-    expect(requestedUrls).toEqual(["https://pokeapi.co/api/v2/pokemon?limit=12&offset=24"]);
+    expect(requestedUrls).toEqual(["https://pokeapi.co/api/v2/pokemon-species?limit=12&offset=24"]);
   });
 });

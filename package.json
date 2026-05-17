@@ -9,14 +9,16 @@
     "build": "bun run routes:generate && bun run typecheck && vite build",
     "preview": "vite preview",
     "routes:generate": "tsr generate",
-    "typecheck": "bun run routes:generate && tsc -b --pretty false",
-    "lint": "biome check .",
+    "typecheck": "bun run routes:generate && tsc -b --pretty false && tsc -p tsconfig.test.json --pretty false",
+    "lint": "bun run lint:biome && bun run check:react-doctor",
+    "lint:biome": "biome check .",
     "lint:write": "biome check --write .",
+    "check:react-doctor": "bunx --bun react-doctor@latest -y --lint --offline --fail-on error .",
     "check:docs": "bun tools/checks/check-doc-lines.ts",
     "check:architecture": "bun tools/checks/check-architecture.ts",
     "scaffold:feature": "bun tools/generators/scaffold-feature.ts",
-    "test": "bun test",
-    "ci": "bun run check:docs && bun run typecheck && bun run check:architecture && bun run lint && bun test && bun run build"
+    "test": "vitest run",
+    "ci": "bun run check:docs && bun run typecheck && bun run check:architecture && bun run lint && bun run test && bun run build"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
@@ -25,7 +27,8 @@
     "@orpc/server": "^1.14.3",
     "@orpc/tanstack-query": "^1.14.3",
     "@tanstack/react-query": "^5.100.10",
-    "@tanstack/react-router": "^1.170.2",
+    "@tanstack/react-router": "1.169.2",
+    "@tanstack/react-start": "1.167.65",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -58,6 +61,7 @@
     "portless": "^0.13.0",
     "tailwindcss": "^4.3.0",
     "typescript": "^6.0.3",
-    "vite": "^8.0.13"
+    "vite": "^8.0.13",
+    "vitest": "^4.1.6"
   }
 }

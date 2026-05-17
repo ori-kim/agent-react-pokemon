@@ -11,6 +11,7 @@
 | import boundary | `tools/checks/check-architecture.ts` |
 | 문서 300줄 제한 | `tools/checks/check-doc-lines.ts` |
 | formatter와 기본 lint | Biome |
+| React 전용 진단 | React Doctor |
 | Object.assign namespace API 금지 | Biome GritQL plugin |
 | `*Feature` provider-only | `tools/checks/check-architecture.ts` |
 | shared/feature UI effect 금지 | `tools/checks/check-architecture.ts` |
@@ -34,7 +35,9 @@ shared effect 금지 검증을 적용하지 않고, formatter와 TypeScript 검�
 
 Biome는 GritQL 기반 plugin으로 JavaScript와 CSS 패턴을 진단할 수 있다.
 
-이 프로젝트에서는 Biome plugin을 AST 패턴 진단에 사용하고, 경로 기반 계층 규칙은 Bun script로 검증한다.
+이 프로젝트에서는 Biome plugin을 AST 패턴 진단에 사용하고, React 특화 진단은 React Doctor로 실행한다.
+React Doctor는 warning을 리포트로 남기고 `error` 등급부터 CI 실패로 처리한다.
+경로 기반 계층 규칙은 Bun script로 검증한다.
 
 ## 관련 문서
 

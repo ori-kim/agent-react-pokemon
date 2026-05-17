@@ -1,4 +1,6 @@
 import { cn } from "@/shared/shadcn/utils";
+import type { PokemonDetail } from "../../api/schemas";
+import { setPokemonDevToolsName } from "./pokemon-devtools";
 
 const typeClassNameByName: Record<string, string> = {
   bug: "border-lime-700/30 bg-lime-200 text-lime-950",
@@ -22,19 +24,21 @@ const typeClassNameByName: Record<string, string> = {
 };
 
 type PokemonTypeBadgeProps = {
-  type: string;
+  type: PokemonDetail["types"][number];
 };
 
-export function PokemonTypeBadge({ type }: PokemonTypeBadgeProps) {
+export const PokemonTypeBadge = setPokemonDevToolsName(function PokemonTypeBadge({
+  type,
+}: PokemonTypeBadgeProps) {
   return (
     <span
       className={cn(
         "inline-flex h-6 items-center rounded px-2 font-semibold text-xs uppercase tracking-normal",
         "border shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)]",
-        typeClassNameByName[type] ?? "border-zinc-600/30 bg-zinc-200 text-zinc-950",
+        typeClassNameByName[type.name] ?? "border-zinc-600/30 bg-zinc-200 text-zinc-950",
       )}
     >
-      {type}
+      {type.displayName}
     </span>
   );
-}
+}, "PokemonCatalog.PokemonTypeBadge");

@@ -20,6 +20,11 @@ type PokeApiNamedResource = {
   url: string;
 };
 
+type PokeApiLocalizedName = {
+  name: string;
+  language: Pick<PokeApiNamedResource, "name">;
+};
+
 export type PokeApiListResponse = {
   count: number;
   next: string | null;
@@ -59,9 +64,22 @@ export type PokeApiPokemonResponse = {
 export type PokeApiSpeciesResponse = {
   id: number;
   name: string;
+  names: PokeApiLocalizedName[];
   evolution_chain: {
     url: string;
   };
+};
+
+export type PokeApiTypeResponse = {
+  id: number;
+  name: string;
+  names: PokeApiLocalizedName[];
+};
+
+export type PokeApiAbilityResponse = {
+  id: number;
+  name: string;
+  names: PokeApiLocalizedName[];
 };
 
 export type PokeApiEvolutionNode = {
@@ -78,6 +96,8 @@ export type PokemonApiPort = {
   listPokemon(input: { limit: number; offset: number }): Promise<PokeApiListResponse>;
   getPokemon(idOrName: string | number): Promise<PokeApiPokemonResponse>;
   getPokemonSpecies(idOrName: string | number): Promise<PokeApiSpeciesResponse>;
+  getPokemonType(name: string): Promise<PokeApiTypeResponse>;
+  getPokemonAbility(name: string): Promise<PokeApiAbilityResponse>;
   getEvolutionChain(url: string): Promise<PokeApiEvolutionChainResponse>;
 };
 
@@ -112,24 +132,109 @@ const createEmptyBaseStats = (): PokemonBaseStats => ({
 export const createPokemonCatalogService = ({
   pokemonApi,
 }: PokemonCatalogServiceOptions): PokemonCatalogService => {
-  const normalizePokemonSummary = (resource: PokeApiNamedResource): PokemonSummary => ({
-    id: parseResourceId(resource.url),
-    name: resource.name,
-    displayName: toDisplayName(resource.name),
-  });
+  const speciesCache = new Map<string | number, Promise<PokeApiSpeciesResponse>>();
+  const typeCache = new Map<string, Promise<PokeApiTypeResponse>>();
+  const abilityCache = new Map<string, Promise<PokeApiAbilityResponse>>();
+  let localizedSearchResources: Promise<PokeApiNamedResource[]> | undefined;
 
-  const normalizePokemonBattleProfile = (pokemon: PokeApiPokemonResponse) => {
+  const getSpecies = (idOrName: string | number) => {
+    const key = idOrName;
+    const cachedSpecies = speciesCache.get(key);
+
+    if (cachedSpecies) {
+      return cachedSpecies;
+    }
+
+    const species = pokemonApi.getPokemonSpecies(idOrName);
+    speciesCache.set(key, species);
+    return species;
+  };
+
+  const getType = (name: string) => {
+    const cachedType = typeCache.get(name);
+
+    if (cachedType) {
+      return cachedType;
+    }
+
+    const type = pokemonApi.getPokemonType(name);
+    typeCache.set(name, type);
+    return type;
+  };
+
+  const getAbility = (name: string) => {
+    const cachedAbility = abilityCache.get(name);
+
+    if (cachedAbility) {
+      return cachedAbility;
+    }
+
+    const ability = pokemonApi.getPokemonAbility(name);
+    abilityCache.set(name, ability);
+    return ability;
+  };
+
+  const normalizePokemonSummary = async (
+    resource: PokeApiNamedResource,
+  ): Promise<PokemonSummary> => {
+    const species = await getSpecies(resource.name);
+
+    return {
+      id: parseResourceId(resource.url),
+      name: resource.name,
+      displayName: localizeName(resource.name, species.names),
+    };
+  };
+
+  const normalizePokemonBattleProfile = async (pokemon: PokeApiPokemonResponse) => {
+    const species = await getSpecies(pokemon.species.name);
     const baseStats = normalizeBaseStats(pokemon.stats);
 
     return {
       pokemon: {
         id: pokemon.id,
         name: pokemon.name,
-        displayName: toDisplayName(pokemon.name),
+        displayName: localizeName(pokemon.name, species.names),
       },
       baseStats,
       totalBaseStats: sumBaseStats(baseStats),
     };
+  };
+
+  const getLocalizedSearchResources = async () => {
+    if (!localizedSearchResources) {
+      localizedSearchResources = pokemonApi
+        .listPokemon({
+          limit: 50,
+          offset: 0,
+        })
+        .then((response) => response.results);
+    }
+
+    return localizedSearchResources;
+  };
+
+  const resolveDetailLookup = async (idOrName: string | number): Promise<string | number> => {
+    if (typeof idOrName !== "string" || !hasKoreanText(idOrName)) {
+      return idOrName;
+    }
+
+    const normalizedQuery = normalizeLookupText(idOrName);
+    const resources = await getLocalizedSearchResources();
+
+    for (const resource of resources) {
+      const pokemon = await normalizePokemonSummary(resource);
+      const isMatch =
+        normalizeLookupText(pokemon.displayName) === normalizedQuery ||
+        normalizeLookupText(pokemon.name) === normalizedQuery ||
+        String(pokemon.id) === normalizedQuery;
+
+      if (isMatch) {
+        return pokemon.name;
+      }
+    }
+
+    return idOrName;
   };
 
   return {
@@ -141,37 +246,54 @@ export const createPokemonCatalogService = ({
         count: response.count,
         nextOffset: parseOffset(response.next),
         previousOffset: parseOffset(response.previous),
-        items: response.results.map(normalizePokemonSummary),
+        items: await Promise.all(response.results.map(normalizePokemonSummary)),
       });
     },
 
     async getPokemonDetail(input) {
       const { idOrName } = pokemonDetailInputSchema.parse(input);
-      const pokemon = await pokemonApi.getPokemon(idOrName);
-      const species = await pokemonApi.getPokemonSpecies(pokemon.species.name);
+      const pokemon = await pokemonApi.getPokemon(await resolveDetailLookup(idOrName));
+      const species = await getSpecies(pokemon.species.name);
       const evolutionChain = await pokemonApi.getEvolutionChain(species.evolution_chain.url);
-      const battleProfile = normalizePokemonBattleProfile(pokemon);
+      const battleProfile = await normalizePokemonBattleProfile(pokemon);
+      const types = await Promise.all(
+        [...pokemon.types]
+          .sort((left, right) => left.slot - right.slot)
+          .map(async ({ type }) => {
+            const localizedType = await getType(type.name);
+
+            return {
+              name: type.name,
+              displayName: localizeName(type.name, localizedType.names),
+            };
+          }),
+      );
+      const abilities = await Promise.all(
+        pokemon.abilities.map(async ({ ability, is_hidden }) => {
+          const localizedAbility = await getAbility(ability.name);
+
+          return {
+            name: ability.name,
+            displayName: localizeName(ability.name, localizedAbility.names),
+            isHidden: is_hidden,
+          };
+        }),
+      );
 
       return pokemonDetailOutputSchema.parse({
         ...battleProfile.pokemon,
         baseExperience: pokemon.base_experience,
         height: pokemon.height,
         weight: pokemon.weight,
-        types: [...pokemon.types]
-          .sort((left, right) => left.slot - right.slot)
-          .map(({ type }) => type.name),
-        abilities: pokemon.abilities.map(({ ability, is_hidden }) => ({
-          name: ability.name,
-          displayName: toDisplayName(ability.name),
-          isHidden: is_hidden,
-        })),
+        types,
+        abilities,
         baseStats: battleProfile.baseStats,
         totalBaseStats: battleProfile.totalBaseStats,
         artwork: {
           frontDefault: pokemon.sprites.front_default,
           official: pokemon.sprites.other?.["official-artwork"]?.front_default ?? null,
         },
-        evolutionChain: flattenEvolutionChain(evolutionChain.chain),
+        evolutionChain: await flattenEvolutionChain(evolutionChain.chain, getSpecies),
       });
     },
 
@@ -180,7 +302,7 @@ export const createPokemonCatalogService = ({
       const rankedItems = await Promise.all(
         deck.map(async ({ pokemonId, level }) => {
           const pokemon = await pokemonApi.getPokemon(pokemonId);
-          const battleProfile = normalizePokemonBattleProfile(pokemon);
+          const battleProfile = await normalizePokemonBattleProfile(pokemon);
           const adjustedStats = adjustStatsForLevel(battleProfile.baseStats, level);
 
           return {
@@ -280,20 +402,42 @@ const parseOffset = (url: string | null): number | null => {
 
 const flattenEvolutionChain = (
   node: PokeApiEvolutionNode,
+  getSpecies: (idOrName: string | number) => Promise<PokeApiSpeciesResponse>,
   stage = 1,
-): Array<PokemonSummary & { stage: number }> => [
-  {
-    ...normalizeEvolutionSummary(node.species),
-    stage,
-  },
-  ...node.evolves_to.flatMap((childNode) => flattenEvolutionChain(childNode, stage + 1)),
-];
+): Promise<Array<PokemonSummary & { stage: number }>> =>
+  Promise.all(
+    node.evolves_to.map((childNode) => flattenEvolutionChain(childNode, getSpecies, stage + 1)),
+  )
+    .then((childStages) => childStages.flat())
+    .then(async (childStages) => [
+      {
+        ...(await normalizeEvolutionSummary(node.species, getSpecies)),
+        stage,
+      },
+      ...childStages,
+    ]);
 
-const normalizeEvolutionSummary = (resource: PokeApiNamedResource): PokemonSummary => ({
-  id: parseResourceId(resource.url),
-  name: resource.name,
-  displayName: toDisplayName(resource.name),
-});
+const normalizeEvolutionSummary = async (
+  resource: PokeApiNamedResource,
+  getSpecies: (idOrName: string | number) => Promise<PokeApiSpeciesResponse>,
+): Promise<PokemonSummary> => {
+  const species = await getSpecies(resource.name);
+
+  return {
+    id: parseResourceId(resource.url),
+    name: resource.name,
+    displayName: localizeName(resource.name, species.names),
+  };
+};
+
+const localizeName = (fallbackName: string, names: PokeApiLocalizedName[]): string =>
+  names.find((name) => name.language.name === "ko")?.name ??
+  names.find((name) => name.language.name === "en")?.name ??
+  toDisplayName(fallbackName);
+
+const hasKoreanText = (value: string): boolean => /[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(value);
+
+const normalizeLookupText = (value: string): string => value.trim().toLowerCase();
 
 const toDisplayName = (name: string): string =>
   name

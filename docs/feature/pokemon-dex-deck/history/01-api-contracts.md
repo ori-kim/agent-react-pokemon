@@ -22,7 +22,7 @@
 
 ## 검증
 
-- `bun test src/features/pokemon-catalog/server/service.test.ts src/features/pokemon-catalog/api/query/pokemon-query-options.test.ts`
+- `bun run test -- src/features/pokemon-catalog/server/service.test.ts src/features/pokemon-catalog/api/query/pokemon-query-options.test.ts`
 - `bun run typecheck`
 - `bun run check:architecture`
 - `bun run lint`

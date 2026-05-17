@@ -1,18 +1,18 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { createPokemonCatalogService, type PokemonApiPort } from "./service";
 
 const createListResponse = () => ({
   count: 1302,
-  next: "https://pokeapi.co/api/v2/pokemon?offset=36&limit=12",
-  previous: "https://pokeapi.co/api/v2/pokemon?offset=12&limit=12",
+  next: "https://pokeapi.co/api/v2/pokemon-species?offset=36&limit=12",
+  previous: "https://pokeapi.co/api/v2/pokemon-species?offset=12&limit=12",
   results: [
     {
       name: "mr-mime",
-      url: "https://pokeapi.co/api/v2/pokemon/122/",
+      url: "https://pokeapi.co/api/v2/pokemon-species/122/",
     },
     {
       name: "pikachu",
-      url: "https://pokeapi.co/api/v2/pokemon/25/",
+      url: "https://pokeapi.co/api/v2/pokemon-species/25/",
     },
   ],
 });
@@ -57,12 +57,43 @@ const createPokemonResponse = (id: number, name: string, stats: Record<string, n
   },
 });
 
+const localizedNamesByResourceName: Record<string, string> = {
+  charmander: "파이리",
+  "lightning-rod": "피뢰침",
+  "mr-mime": "마임맨",
+  pichu: "피츄",
+  pikachu: "피카츄",
+  raichu: "라이츄",
+  ivysaur: "이상해풀",
+  grass: "풀",
+  electric: "전기",
+  static: "정전기",
+};
+
+const createLocalizedNames = (name: string) => [
+  {
+    language: { name: "ko" },
+    name: localizedNamesByResourceName[name] ?? name,
+  },
+  {
+    language: { name: "en" },
+    name,
+  },
+];
+
 const createSpeciesResponse = (id: number, name: string) => ({
   id,
   name,
+  names: createLocalizedNames(name),
   evolution_chain: {
     url: "https://pokeapi.co/api/v2/evolution-chain/10/",
   },
+});
+
+const createNamedResourceResponse = (name: string) => ({
+  id: 1,
+  name,
+  names: createLocalizedNames(name),
 });
 
 const evolutionChainResponse = {
@@ -123,9 +154,20 @@ const createApi = (): PokemonApiPort => ({
     if (idOrName === 2 || idOrName === "ivysaur") {
       return createSpeciesResponse(2, "ivysaur");
     }
+    if (idOrName === "mr-mime") {
+      return createSpeciesResponse(122, "mr-mime");
+    }
+    if (idOrName === "pichu") {
+      return createSpeciesResponse(172, "pichu");
+    }
+    if (idOrName === "raichu") {
+      return createSpeciesResponse(26, "raichu");
+    }
 
     return createSpeciesResponse(25, "pikachu");
   },
+  getPokemonType: async (name) => createNamedResourceResponse(name),
+  getPokemonAbility: async (name) => createNamedResourceResponse(name),
   getEvolutionChain: async () => evolutionChainResponse,
 });
 
@@ -141,12 +183,12 @@ describe("pokemon catalog service", () => {
         {
           id: 122,
           name: "mr-mime",
-          displayName: "Mr Mime",
+          displayName: "마임맨",
         },
         {
           id: 25,
           name: "pikachu",
-          displayName: "Pikachu",
+          displayName: "피카츄",
         },
       ],
     });
@@ -158,20 +200,25 @@ describe("pokemon catalog service", () => {
     await expect(service.getPokemonDetail({ idOrName: "pikachu" })).resolves.toEqual({
       id: 25,
       name: "pikachu",
-      displayName: "Pikachu",
+      displayName: "피카츄",
       baseExperience: 112,
       height: 4,
       weight: 60,
-      types: ["electric"],
+      types: [
+        {
+          name: "electric",
+          displayName: "전기",
+        },
+      ],
       abilities: [
         {
           name: "static",
-          displayName: "Static",
+          displayName: "정전기",
           isHidden: false,
         },
         {
           name: "lightning-rod",
-          displayName: "Lightning Rod",
+          displayName: "피뢰침",
           isHidden: true,
         },
       ],
@@ -192,23 +239,63 @@ describe("pokemon catalog service", () => {
         {
           id: 172,
           name: "pichu",
-          displayName: "Pichu",
+          displayName: "피츄",
           stage: 1,
         },
         {
           id: 25,
           name: "pikachu",
-          displayName: "Pikachu",
+          displayName: "피카츄",
           stage: 2,
         },
         {
           id: 26,
           name: "raichu",
-          displayName: "Raichu",
+          displayName: "라이츄",
           stage: 3,
         },
       ],
     });
+  });
+
+  it("resolves Korean display name queries before loading detail", async () => {
+    const detailLookups: Array<string | number> = [];
+    const api = createApi();
+    const service = createPokemonCatalogService({
+      pokemonApi: {
+        ...api,
+        listPokemon: async () => ({
+          count: 1,
+          next: null,
+          previous: null,
+          results: [
+            {
+              name: "charmander",
+              url: "https://pokeapi.co/api/v2/pokemon-species/4/",
+            },
+          ],
+        }),
+        getPokemon: async (idOrName) => {
+          detailLookups.push(idOrName);
+
+          return createPokemonResponse(4, "charmander", ivysaurStats);
+        },
+        getPokemonSpecies: async (idOrName) => {
+          if (idOrName === 4 || idOrName === "charmander") {
+            return createSpeciesResponse(4, "charmander");
+          }
+
+          return api.getPokemonSpecies(idOrName);
+        },
+      },
+    });
+
+    await expect(service.getPokemonDetail({ idOrName: "파이리" })).resolves.toMatchObject({
+      id: 4,
+      displayName: "파이리",
+      name: "charmander",
+    });
+    expect(detailLookups).toEqual(["charmander"]);
   });
 
   it("ranks a deck with backend level-adjusted stat scoring", async () => {
@@ -228,7 +315,7 @@ describe("pokemon catalog service", () => {
           rank: 1,
           pokemon: {
             id: 25,
-            displayName: "Pikachu",
+            displayName: "피카츄",
           },
           level: 100,
           powerScore: 481,
@@ -245,7 +332,7 @@ describe("pokemon catalog service", () => {
           rank: 2,
           pokemon: {
             id: 2,
-            displayName: "Ivysaur",
+            displayName: "이상해풀",
           },
           level: 50,
           powerScore: 405,

@@ -63,6 +63,48 @@ src/shared/{package}/utils/
 </ShopItemsFeature>
 ```
 
+## partial compound feature
+
+모델 기반 compound provider는 `shared/composition/utils`의 `createCompoundFeature`와 `createLeaf`를 우선 사용한다.
+
+```tsx
+export const pokemonIdBadgeLeaf = createLeaf<PokemonDetail>()<PokemonIdBadgeProps>()({
+  data: ["id"],
+  component: ({ data, props }) => <span className={props.className}>#{data.id}</span>,
+});
+
+const Pokemon = createCompoundFeature<PokemonDetail>("PokemonCatalog.Pokemon")({
+  IdBadge: pokemonIdBadgeLeaf,
+});
+```
+
+1. `data` 배열은 모델 key만 받을 수 있어야 한다.
+2. `component`의 `data`는 배열에 선언한 필드만 읽을 수 있어야 한다.
+3. props가 있는 leaf는 `leaf<Props>()({ ... })` 형식으로 선언한다.
+4. props가 없는 leaf는 `leaf({ ... })` 형식으로 선언한다.
+5. 생성된 `Feature`, `Context`, leaf `displayName`, `createEntry`, API 타입을 사용한다.
+6. leaf가 많아지면 `components/{model}/leaves/{leaf}.tsx`에 단일 leaf를 분리한다.
+
+feature 내부 compound scope는 `components/{model}/` 폴더에 모은다.
+
+## form composition
+
+폼도 같은 레이어 규칙을 따른다.
+
+1. `shared/form/component`에는 도메인 없는 typed input wrapper만 둔다.
+2. shared form field는 `react-hook-form`의 `control`과 모델 path `name`을 받아 렌더링한다.
+3. feature는 도메인 모델과 라벨을 아는 field 조합을 제공한다.
+4. usecase는 `useForm`, submit, watch, storage sync, mutation 호출을 소유한다.
+5. view는 form library를 직접 알 필요 없이 usecase panel을 배치한다.
+6. 저장, mutation, URL sync 같은 effect는 shared와 feature field에 두지 않는다.
+
+예:
+
+```tsx
+<PokemonSearchField control={form.control} />
+<PokemonBookmarksOnlyField control={form.control} />
+```
+
 ## export 규칙
 
 기본 public API는 named export다.
@@ -78,14 +120,32 @@ export {
 
 `ShopItems.Root`, `ShopItems.List` 같은 object namespace API는 선택 사항이다. 문서와 기본 예시는 tree shaking과 import 추적이 쉬운 named export를 기준으로 작성한다.
 
+## React DevTools 표시
+
+feature 내부 provider, context, compound leaf component는 `displayName`을 명시한다.
+
+표시 이름은 `{FeatureName}.{ComponentName}` 또는 `{FeatureName}.{Model}.{LeafName}` 형식으로 둔다.
+
+예:
+
+```tsx
+PokemonCatalog.Pokemon.Feature
+PokemonCatalog.Pokemon.IdBadge
+PokemonCatalog.Pokemon.NameTitle
+```
+
+이 표시는 React DevTools에서 같은 feature leaf가 목록과 상세 등 여러 usecase에 재사용되는지 확인하기 위한 개발 보조 정보다.
+
 ## usecase 합성
 
 `usecase`는 feature compound component를 합성해 사용자 flow를 만든다.
 
-1. 여러 feature provider를 합칠 때는 `shared/composition/component`의 `ComposeProvider`를 사용한다.
-2. usecase는 도메인 모델을 조합해 화면의 의미를 만든다.
-3. feature component를 수정하지 않고 조합으로 새 화면을 만든다.
-4. data fetching, mutation, URL sync, storage sync, permission check, clock subscription은 usecase 이상에서 합성한다.
+1. 여러 일반 provider를 합칠 때는 `shared/composition/component`의 `ComposeProvider`를 사용한다.
+2. render prop으로 compound API를 노출하는 feature provider를 합칠 때는 `ComposeFeature`를 사용한다.
+3. feature provider는 `Partial<Model>` 계열 data를 받을 수 있지만, leaf component는 필요한 필드가 없으면 타입 오류가 나도록 구성한다.
+4. usecase는 도메인 모델을 조합해 화면의 의미를 만든다.
+5. feature component를 수정하지 않고 조합으로 새 화면을 만든다.
+6. data fetching, mutation, URL sync, storage sync, permission check, clock subscription은 usecase 이상에서 합성한다.
 
 예:
 
@@ -98,6 +158,21 @@ export {
 >
   <ShopCartItemsPanel />
 </ComposeProvider>
+```
+
+partial data 예:
+
+```tsx
+<PokemonFeature data={pokemonSummary}>
+  {(Pokemon) => (
+    <>
+      <Pokemon.IdBadge />
+      <Pokemon.NameTitle />
+      {/* detail 전용 필드가 없으므로 타입 오류 */}
+      <Pokemon.Artwork />
+    </>
+  )}
+</PokemonFeature>
 ```
 
 ## view section 경계

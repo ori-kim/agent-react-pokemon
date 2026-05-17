@@ -81,6 +81,7 @@
   - 덱 구성 기반 점수와 랭킹을 볼 수 있다.
 - API 계약 기준 완료 조건:
   - PokéAPI 응답을 backend service에서 feature schema로 정규화한다.
+  - 포켓몬, 타입, 특성 표시명은 PokéAPI의 한국어 이름을 우선 사용한다.
   - 레벨, 덱, 랭킹은 backend oRPC procedure output으로 제공한다.
 - 구현 기준 완료 조건:
   - app, view, usecase, feature, shared 계층 import 경계를 지킨다.

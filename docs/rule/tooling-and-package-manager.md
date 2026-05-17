@@ -15,7 +15,7 @@
 
 1. JavaScript와 TypeScript 작업은 Bun을 기본 런타임과 패키지 매니저로 사용한다.
 2. 의존성 설치는 `bun install`과 `bun add`를 사용한다.
-3. 스크립트 실행은 `bun run <script>`, 테스트는 `bun test` 또는 repo script를 사용한다.
+3. 스크립트 실행은 `bun run <script>`, 테스트는 `bun run test`를 사용한다.
 4. 일회성 패키지 실행은 `bunx`를 사용한다.
 5. npm, pnpm, yarn lockfile이나 패키지 매니저 메타데이터를 새로 만들지 않는다.
 6. 프로젝트가 의도적으로 다른 툴체인을 도입해야 하면 먼저 `docs/rule/`에 결정 이유와 적용 범위를 남긴다.
